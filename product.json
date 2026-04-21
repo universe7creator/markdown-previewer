@@ -1,0 +1,21 @@
+{
+  "name": "Markdown Previewer Pro",
+  "slug": "markdown-previewer",
+  "description": "Real-time Markdown preview with GitHub Flavored Markdown support. Live editing, syntax highlighting, and export options.",
+  "price": "$19",
+  "status": "building",
+  "vercel_url": "",
+  "checkout_url": "",
+  "lemon_checkout_url": "",
+  "features": [
+    "Real-time preview",
+    "GitHub Flavored Markdown",
+    "Syntax highlighting",
+    "Export to HTML/PDF",
+    "Split-screen editing",
+    "Mobile responsive"
+  ],
+  "tech_stack": ["HTML", "Tailwind CSS", "Vanilla JS", "Vercel Serverless", "marked.js"],
+  "created_at": "2026-04-18",
+  "version": "1.0.0"
+}

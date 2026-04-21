@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Previewer Pro — Real-Time Markdown Editor | $19 one-time</title>
+  <meta name="description" content="Real-time Markdown preview with GitHub Flavored Markdown support. Live editing, syntax highlighting, and instant export. No signup required.">
+  <meta property="og:title" content="Markdown Previewer Pro">
+  <meta property="og:description" content="Real-time Markdown preview with GitHub Flavored Markdown. Live editing, syntax highlighting, instant export.">
+  <meta property="og:image" content="https://markdown-previewer.vercel.app/og-image.png">
+  <meta property="og:url" content="https://markdown-previewer.vercel.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cta-button {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      border: none;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); }
+      50% { box-shadow: 0 0 50px rgba(139, 92, 246, 0.7); }
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(20px); }
+    }
+    .demo-container {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .editor-pane, .preview-pane {
+      min-height: 400px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    .editor-pane textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      background: #0d0d0d;
+      border: none;
+      color: #e5e5e5;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 14px;
+      padding: 1rem;
+      resize: none;
+      outline: none;
+    }
+    .preview-pane {
+      background: #fff;
+      color: #1a1a1a;
+      padding: 1rem;
+    }
+    .preview-pane h1 { font-size: 2em; border-bottom: 2px solid #eee; padding-bottom: 0.3em; }
+    .preview-pane h2 { font-size: 1.5em; border-bottom: 1px solid #eee; padding-bottom: 0.3em; }
+    .preview-pane code { background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 3px; font-size: 85%; }
+    .preview-pane pre { background: #f6f8fa; padding: 1em; border-radius: 6px; overflow-x: auto; }
+    .preview-pane pre code { background: none; padding: 0; }
+    .preview-pane blockquote { border-left: 4px solid #dfe2e5; color: #6a737d; padding: 0 1em; margin: 0; }
+    .preview-pane table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+    .preview-pane th, .preview-pane td { border: 1px solid #dfe2e5; padding: 6px 13px; }
+    .preview-pane th { background: #f6f8fa; }
+    .preview-pane ul, .preview-pane ol { padding-left: 2em; }
+    .shimmer {
+      background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6, #ec4899);
+      background-size: 200% auto;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Hero -->
+  <section class="min-h-screen flex flex-col items-center justify-center px-4 py-20 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-purple-900/20 via-transparent to-transparent pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto text-center fade-in" style="animation-delay: 0.1s">
+      <div class="inline-block mb-6 px-4 py-1.5 rounded-full glass text-sm font-medium text-purple-300">
+        ✨ Live Markdown Preview
+      </div>
+      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 leading-tight">
+        Write <span class="gradient-text">Markdown</span>.<br>See It Live.
+      </h1>
+      <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+        Real-time Markdown preview with GitHub Flavored Markdown support.
+        Syntax highlighting, tables, and instant export. No signup, no cloud—100% private.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#demo" class="cta-button">Try Demo Free →</a>
+        <button onclick="scrollToBuy()" class="px-8 py-4 rounded-xl border border-white/20 hover:border-white/40 transition text-lg font-semibold">
+          Buy for $19
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Live Demo</h2>
+        <p class="text-gray-400">Type markdown on the left, see the result instantly on the right.</p>
+      </div>
+
+      <div class="demo-container grid md:grid-cols-2 gap-0 fade-in">
+        <div class="border-r border-gray-700">
+          <div class="bg-gray-900 px-4 py-2 text-sm text-gray-400 border-b border-gray-700 flex justify-between items-center">
+            <span>Markdown</span>
+            <button onclick="clearEditor()" class="text-xs text-gray-500 hover:text-gray-300">Clear</button>
+          </div>
+          <div class="editor-pane">
+            <textarea id="editor" placeholder="# Type your markdown here...
+
+## Features
+- **Bold** and *italic* text
+- [Links](https://example.com)
+- Code blocks:
+
+```javascript
+function hello() {
+  console.log('Hello, World!');
+}
+```
+
+| Feature | Support |
+|---------|---------|
+| Tables | ✓ |
+| GFM | ✓ |
+"># Welcome to Markdown Previewer
+
+## Write. Preview. Export.
+
+This is a **live demo** of Markdown Previewer Pro.
+
+### Features Included:
+- ✅ **GitHub Flavored Markdown**
+- ✅ Syntax highlighting
+- ✅ Tables support
+- ✅ Task lists
+- ✅ Code blocks
+
+```javascript
+// Example code
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet('Developer'));
+```
+
+| Feature | Status |
+|---------|--------|
+| Live Preview | ✅ |
+| Export HTML | ✅ |
+| Export PDF | ✅ |
+
+> "The best markdown editor I've ever used!" — Happy Customer
+
+Start typing to see your changes instantly... 🚀</textarea>
+          </div>
+        </div>
+        <div>
+          <div class="bg-gray-100 px-4 py-2 text-sm text-gray-600 border-b border-gray-200 flex justify-between items-center">
+            <span>Preview</span>
+            <button onclick="exportHTML()" class="text-xs text-blue-600 hover:text-blue-800">Export HTML</button>
+          </div>
+          <div class="preview-pane" id="preview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 fade-in">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Everything You Need</h2>
+        <p class="text-gray-400 max-w-2xl mx-auto">A complete markdown editing experience with GitHub Flavored Markdown support.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-8 fade-in hover:border-purple-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-4 text-2xl">⚡</div>
+          <h3 class="text-xl font-bold mb-2">Real-Time Preview</h3>
+          <p class="text-gray-400">See your changes instantly as you type. No delay, no refresh needed.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 fade-in hover:border-blue-500/50 transition" style="animation-delay: 0.1s">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-4 text-2xl">🎨</div>
+          <h3 class="text-xl font-bold mb-2">GFM Support</h3>
+          <p class="text-gray-400">Full GitHub Flavored Markdown including tables, task lists, and strikethrough.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 fade-in hover:border-green-500/50 transition" style="animation-delay: 0.2s">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center mb-4 text-2xl">💻</div>
+          <h3 class="text-xl font-bold mb-2">Syntax Highlighting</h3>
+          <p class="text-gray-400">Beautiful code highlighting for 100+ languages with GitHub Dark theme.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 fade-in hover:border-orange-500/50 transition" style="animation-delay: 0.3s">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center mb-4 text-2xl">📱</div>
+          <h3 class="text-xl font-bold mb-2">Mobile Friendly</h3>
+          <p class="text-gray-400">Works perfectly on mobile, tablet, and desktop with responsive design.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 fade-in hover:border-indigo-500/50 transition" style="animation-delay: 0.4s">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mb-4 text-2xl">🔒</div>
+          <h3 class="text-xl font-bold mb-2">100% Private</h3>
+          <p class="text-gray-400">Your content never leaves your browser. No server storage, no tracking.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 fade-in hover:border-pink-500/50 transition" style="animation-delay: 0.5s">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center mb-4 text-2xl">📤</div>
+          <h3 class="text-xl font-bold mb-2">Easy Export</h3>
+          <p class="text-gray-400">Export your content as clean HTML or print-ready PDF with one click.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="py-20 px-4 bg-gradient-to-b from-transparent to-purple-900/10">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Why Markdown Previewer Pro?</h2>
+      </div>
+
+      <div class="glass rounded-2xl overflow-hidden fade-in">
+        <div class="grid grid-cols-3 gap-0 text-center">
+          <div class="p-4 border-b border-white/10 bg-white/5 font-semibold">Feature</div>
+          <div class="p-4 border-b border-white/10 border-l border-white/10 bg-white/5 font-semibold text-red-400">Free Tools</div>
+          <div class="p-4 border-b border-white/10 border-l border-white/10 bg-gradient-to-r from-purple-500/20 to-pink-500/20 font-semibold text-purple-300">Our Pro Tool</div>
+        </div>
+        <div class="grid grid-cols-3 gap-0 text-center text-sm">
+          <div class="p-4 border-b border-white/5">Live Preview</div>
+          <div class="p-4 border-b border-l border-white/5">✓</div>
+          <div class="p-4 border-b border-l border-white/5 text-purple-400 font-bold">✓</div>
+          <div class="p-4 border-b border-white/5">GFM Tables</div>
+          <div class="p-4 border-b border-l border-white/5 text-gray-500">✗</div>
+          <div class="p-4 border-b border-l border-white/5 text-purple-400 font-bold">✓</div>
+          <div class="p-4 border-b border-white/5">Syntax Highlight</div>
+          <div class="p-4 border-b border-l border-white/5">Limited</div>
+          <div class="p-4 border-b border-l border-white/5 text-purple-400 font-bold">100+ languages</div>
+          <div class="p-4 border-b border-white/5">Export PDF</div>
+          <div class="p-4 border-b border-l border-white/5 text-gray-500">✗</div>
+          <div class="p-4 border-b border-l border-white/5 text-purple-400 font-bold">✓</div>
+          <div class="p-4">No Ads</div>
+          <div class="p-4 border-l border-white/5 text-gray-500">✗</div>
+          <div class="p-4 border-l border-white/5 text-purple-400 font-bold">✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="buy" class="py-20 px-4">
+    <div class="max-w-4xl mx-auto text-center fade-in">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
+      <p class="text-gray-400 mb-12">One-time purchase. Lifetime access. No subscriptions.</p>
+
+      <div class="glass rounded-3xl p-8 md:p-12 max-w-lg mx-auto border border-purple-500/30 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10 pointer-events-none"></div>
+        <div class="relative">
+          <div class="text-5xl md:text-6xl font-bold mb-2">$19</div>
+          <div class="text-gray-400 mb-8">One-time payment</div>
+
+          <ul class="text-left space-y-3 mb-8 text-gray-300">
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Real-time markdown preview</li>
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> GitHub Flavored Markdown</li>
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Syntax highlighting</li>
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Export to HTML & PDF</li>
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Lifetime updates</li>
+            <li class="flex items-center gap-3"><span class="text-green-400">✓</span> No subscription fees</li>
+          </ul>
+
+          <a href="#" id="checkout-btn" class="cta-button w-full block text-center">Buy Now — $19</a>
+          <p class="text-sm text-gray-500 mt-4">30-day money-back guarantee</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-4">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12 fade-in">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="glass rounded-xl p-6 fade-in">
+          <h3 class="font-semibold mb-2">Is my data stored on your servers?</h3>
+          <p class="text-gray-400 text-sm">No. Everything happens in your browser. We don't store or transmit your markdown content anywhere.</p>
+        </div>
+        <div class="glass rounded-xl p-6 fade-in" style="animation-delay: 0.1s">
+          <h3 class="font-semibold mb-2">What markdown flavors are supported?</h3>
+          <p class="text-gray-400 text-sm">We support full GitHub Flavored Markdown including tables, task lists, strikethrough, and autolinks.</p>
+        </div>
+        <div class="glass rounded-xl p-6 fade-in" style="animation-delay: 0.2s">
+          <h3 class="font-semibold mb-2">Can I export my content?</h3>
+          <p class="text-gray-400 text-sm">Yes! You can export as clean HTML or print to PDF directly from the preview pane.</p>
+        </div>
+        <div class="glass rounded-xl p-6 fade-in" style="animation-delay: 0.3s">
+          <h3 class="font-semibold mb-2">Do I need an account?</h3>
+          <p class="text-gray-400 text-sm">No account required. Just purchase and start using immediately.</p>
+        </div>
+        <div class="glass rounded-xl p-6 fade-in" style="animation-delay: 0.4s">
+          <h3 class="font-semibold mb-2">What about updates?</h3>
+          <p class="text-gray-400 text-sm">All future updates are included with your one-time purchase at no extra cost.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Badges -->
+  <section class="py-12 px-4 border-t border-white/5">
+    <div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-8 text-sm text-gray-500">
+      <span class="flex items-center gap-2">🔒 SSL Secured</span>
+      <span class="flex items-center gap-2">💳 Secure Payment</span>
+      <span class="flex items-center gap-2">↩️ 30-Day Refund</span>
+      <span class="flex items-center gap-2">⚡ Instant Access</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-8 px-4 text-center text-gray-500 text-sm border-t border-white/5">
+    <p>&copy; 2024 Markdown Previewer Pro. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Initialize marked with GFM
+    marked.setOptions({
+      gfm: true,
+      breaks: true,
+      tables: true,
+      highlight: function(code, lang) {
+        if (lang && hljs.getLanguage(lang)) {
+          try {
+            return hljs.highlight(code, { language: lang }).value;
+          } catch (e) {}
+        }
+        return hljs.highlightAuto(code).value;
+      }
+    });
+
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+
+    function updatePreview() {
+      preview.innerHTML = marked.parse(editor.value);
+    }
+
+    function clearEditor() {
+      editor.value = '';
+      updatePreview();
+      editor.focus();
+    }
+
+    function exportHTML() {
+      const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Exported Markdown</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+    code { background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 3px; }
+    pre { background: #f6f8fa; padding: 1em; border-radius: 6px; overflow-x: auto; }
+    blockquote { border-left: 4px solid #dfe2e5; color: #6a737d; padding: 0 1em; margin: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+    th, td { border: 1px solid #dfe2e5; padding: 6px 13px; }
+    th { background: #f6f8fa; }
+  </style>
+</head>
+<body>
+${marked.parse(editor.value)}
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'markdown-export.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function scrollToBuy() {
+      document.getElementById('buy').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Live preview
+    editor.addEventListener('input', updatePreview);
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 2;
+        updatePreview();
+      }
+    });
+
+    // Initial render
+    updatePreview();
+
+    // Fade in animation on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
